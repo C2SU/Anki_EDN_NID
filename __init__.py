@@ -104,9 +104,11 @@ _nid_addon_initialized = False
 
 def init_addon():
     global _nid_addon_initialized
-    if _nid_addon_initialized:
+    import sys
+    if _nid_addon_initialized or getattr(sys, "_edn_nid_addon_initialized", False):
         return
     _nid_addon_initialized = True
+    sys._edn_nid_addon_initialized = True
 
     # Deferred import to ensure the package structure is fully recognized by Anki
     try:
