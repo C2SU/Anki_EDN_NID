@@ -117,9 +117,9 @@ def init_addon():
         # Fallback if the package is loaded in a way that relative imports fail
         from .edn_menu import register_module, register_action, should_initialize_module
 
-    register_module("anki_edn_nid", "Anki EDN - nid", "Migration de notes")
+    # register_module("anki_edn_nid", "Anki EDN - nid", "Migration de notes")
 
-    if should_initialize_module("anki_edn_nid"):
+    if False:  # Déplacé dans Anki EDN Installer / Préférences
         register_action("anki_edn_nid", "Réparer les NID", migrate_nids)
 
 from aqt import gui_hooks

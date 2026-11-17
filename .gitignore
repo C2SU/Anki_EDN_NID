@@ -4,3 +4,4 @@ meta.json
 .vscode/
 .idea/
 *.log
+*.ankiaddon
