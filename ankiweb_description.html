@@ -1,49 +1,37 @@
-<h1>Anki EDN - Synchronisation des NID</h1>
+<h1>Anki EDN — Réparation et Synchronisation des NID</h1>
 
-<p style="font-size: 15px; color: #334155; line-height: 1.6;">
-  <b>Realignez les identifiants uniques de vos notes EDN en un clic pour garantir la coherence de vos liens et liaisons.</b><br>
-  Dans le cadre du cursus EDN / ECNi, les paquets officiels et collaboratifs reposent sur des identifiants administratifs stables (NID). Cet add-on permet d'harmoniser les NID de votre collection locale avec la reference officielle sans alterer votre progression ni vos historiques d'apprentissage.
-</p>
+<p><b>Réalignez les identifiants uniques (NID) de vos notes EDN en un clic pour garantir le bon fonctionnement de vos liens entre cartes, sans toucher à votre progression.</b></p>
 
-<hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+<p><i>Note importante :</i> cette fonctionnalité est déjà <b>intégrée nativement dans Anki EDN Installer</b> (<code>1167004460</code>). N'installez ce module autonome (<code>2135076010</code>) que si vous n'utilisez pas <i>Anki EDN Installer</i>.</p>
 
-<h2>Quand et Comment Utiliser cet Add-on ?</h2>
+<hr>
 
-<table style="width: 100%; border-collapse: separate; border-spacing: 10px; margin: 15px 0;">
-  <tr>
-    <td style="width: 50%; vertical-align: top; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px;">
-      <div style="font-size: 11px; font-weight: 700; color: #2563eb; margin-bottom: 4px;">ETAPE 1</div>
-      <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 6px;">Declenchement Securise</div>
-      <div style="font-size: 12px; color: #475569; line-height: 1.5;">
-        Apres l'installation et le redemarrage d'Anki, rendez-vous dans la barre de menu superieure :<br>
-        <b>Anki EDN &gt; Reparer les NID</b>.
-      </div>
-    </td>
-    <td style="width: 50%; vertical-align: top; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px;">
-      <div style="font-size: 11px; font-weight: 700; color: #2563eb; margin-bottom: 4px;">ETAPE 2</div>
-      <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 6px;">Rapport de Conformite</div>
-      <div style="font-size: 12px; color: #475569; line-height: 1.5;">
-        L'outil scanne votre collection, applique les alignements requis et affiche un bilan transparent : nombre de notes mises a jour, deja conformes ou ecarts eventuels.
-      </div>
-    </td>
-  </tr>
-</table>
+<h2>Utilisation en 2 étapes</h2>
+<ol>
+  <li>Après installation et redémarrage d'Anki, ouvrez le menu <code>Anki EDN &gt; Réparer les NID</code>.</li>
+  <li>L'outil scanne votre collection, aligne les NID sur la table officielle (<code>nid_mapping.txt</code>) et affiche le bilan complet (notes mises à jour, déjà conformes ou conflits éventuels).</li>
+</ol>
 
-<hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+<hr>
 
-<h2>Garanties de Securite</h2>
+<h2>Garanties de sécurité</h2>
 <ul>
-  <li><b>Integrite de la progression</b> : La modification d'un NID administrativement remappe ne reinitialise jamais les intervalles FSRS / SM-2, ni les dates de revue.</li>
-  <li><b>Journal d'audit detaille</b> : Chaque operation est consignee ligne a ligne dans <code>migration_debug.log</code> a la racine de l'add-on.</li>
-  <li><b>Detection des conflits</b> : Si un identifiant cible est deja attribue a une note locale differente, l'operation est isolee et signalee sans ecrasement sauvage.</li>
+  <li><b>Intégrité de la progression</b> : le réalignement d'un NID ne réinitialise jamais vos intervalles FSRS / SM-2, vos dates de révision ni votre historique.</li>
+  <li><b>Journal d'audit détaillé</b> : chaque opération est enregistrée dans <code>migration_debug.log</code> à la racine de l'add-on.</li>
+  <li><b>Détection proactive des conflits</b> : si un NID cible est déjà occupé par une note différente, l'opération est isolée et signalée sans écrasement.</li>
 </ul>
 
-<hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+<hr>
 
-<h2>Assistance et Documentation</h2>
+<h2>Raccourci clavier</h2>
 <ul>
-  <li>Code d'installation AnkiWeb : <b>2135076010</b></li>
-  <li>Documentation officielle EDN : <a href="https://c2su.github.io/Anki_EDN/Anki_EDN.html">Portail Anki EDN</a></li>
-  <li>Communaute d'entraide : <a href="https://discord.gg/2A7zHAEBYt">Serveur Discord EDN</a></li>
-  <li>Code source : <a href="https://github.com/C2SU/Anki_EDN_NID">Depot GitHub</a></li>
+  <li>Aucun raccourci actif par défaut (assignable via <i>Customize Keyboard Shortcuts Enhanced</i>, fallback suggéré <code>Ctrl + Alt + N</code>).</li>
+</ul>
+
+<hr>
+
+<h2>Assistance &amp; Crédits</h2>
+<ul>
+  <li>Code AnkiWeb : <b>2135076010</b> — <a href="https://c2su.github.io/Anki_EDN/">Site Anki EDN</a> — <a href="https://github.com/C2SU/Anki_EDN_NID">GitHub</a></li>
+  <li>Serveur d'entraide : <a href="https://discord.gg/2A7zHAEBYt">Discord Anki EDN</a></li>
 </ul>

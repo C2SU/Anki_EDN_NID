@@ -1,31 +1,29 @@
-# Anki EDN - Synchronisation des NID
+# Anki EDN — Réparation et Synchronisation des NID
 
-Realignez les identifiants uniques de vos notes EDN en un clic pour garantir la coherence de vos liaisons et de vos liens.
+Réalignez les identifiants uniques (NID) de vos notes EDN en un clic pour garantir la cohérence de vos liens entre cartes, sans altérer votre progression.
 
-Dans le cadre du cursus EDN / ECNi, les paquets officiels et collaboratifs reposent sur des identifiants administratifs stables (NID). Cet add-on permet d'harmoniser les NID de votre collection locale avec la reference officielle sans alterer votre progression ni vos historiques d'apprentissage.
-
----
-
-## Quand et Comment Utiliser cet Add-on ?
-
-| Etape | Intitule | Action a realiser |
-| :--- | :--- | :--- |
-| **Etape 1** | **Declenchement Securise** | Apres l'installation et le redemarrage d'Anki, rendez-vous dans le menu superieur : `Anki EDN > Reparer les NID`. |
-| **Etape 2** | **Rapport de Conformite** | L'outil scanne votre collection, applique les alignements requis et affiche un bilan transparent : nombre de notes mises a jour, deja conformes ou ecarts eventuels. |
+> **Note importante** : la réparation NID est désormais **intégrée directement dans `Anki EDN Installer`** (`1167004460`). N'installez ce module autonome (`2135076010`) que si vous n'utilisez pas *Anki EDN Installer*.
 
 ---
 
-## Garanties de Securite
+## Utilisation en 2 étapes
 
-- **Integrite absolue de la progression** : La modification d'un NID administrativement remappe ne reinitialise jamais les intervalles FSRS / SM-2, ni les dates de revue, ni les historiques d'etude.
-- **Journal d'audit detaille** : Chaque operation est consignee ligne par ligne dans `migration_debug.log` a la racine du dossier de l'add-on.
-- **Detection proactive des conflits** : Si un identifiant cible est deja attribue a une note locale differente, l'operation est isolee et signalee sans ecrasement sauvage.
+1. Après l'installation et le redémarrage d'Anki, cliquez sur **`Anki EDN > Réparer les NID`**.
+2. L'outil scanne votre collection, applique les alignements et affiche un bilan complet (notes mises à jour, déjà conformes ou écarts éventuels).
 
 ---
 
-## Format du Fichier de Mapping (`nid_mapping.txt`)
+## Garanties de sécurité
 
-Si vous etes administrateur de deck ou tuteur et souhaitez generer un plan d'alignement pour votre promotion, placez un fichier `nid_mapping.txt` a la racine de l'add-on :
+- **Intégrité absolue de la progression** : la modification d'un NID remappé ne réinitialise jamais les intervalles FSRS / SM-2, ni les dates de révision, ni l'historique d'étude.
+- **Journal d'audit détaillé** : chaque opération est consignée ligne par ligne dans `migration_debug.log` à la racine du dossier de l'add-on.
+- **Détection proactive des conflits** : si un identifiant cible est déjà attribué à une note locale différente, l'opération est isolée et signalée sans écrasement.
+
+---
+
+## Format du fichier de mapping (`nid_mapping.txt`)
+
+Pour les administrateurs de deck souhaitant fournir un plan d'alignement personnalisé, placez un fichier `nid_mapping.txt` à la racine de l'add-on :
 
 ```text
 GUID_ORIGINE,NID_CIBLE
@@ -33,28 +31,11 @@ abc123def456,1652841200001
 xyz789uva345,1652841200002
 ```
 
-Les lignes vides ou mal formatees sont automatiquement ignorees.
-
 ---
 
-## Installation
+## Installation & Liens
 
-### Via AnkiWeb (Recommande)
-1. Dans Anki, ouvrez le menu `Outils > Modules complementaires > Acquerir des modules complementaires...`
-2. Saisissez le code : **2135076010**
-3. Redemarrez Anki.
-
-### Depuis le fichier .ankiaddon
-1. Telechargez le fichier `.ankiaddon` depuis les releases locales ou GitHub.
-2. Dans Anki, ouvrez `Outils > Modules complementaires > Installer depuis un fichier...`
-3. Selectionnez le package et redemarrez Anki.
-
----
-
-## Assistance et Documentation
-
-- Code d'installation AnkiWeb : **2135076010**
-- Documentation officielle EDN : [Portail Anki EDN](https://c2su.github.io/Anki_EDN/Anki_EDN.html)
-- Communaute d'entraide : [Serveur Discord EDN](https://discord.gg/2A7zHAEBYt)
-- Code source : [Depot GitHub C2SU/Anki_EDN_NID](https://github.com/C2SU/Anki_EDN_NID)
-- Integration : Fait partie integrante de la suite logicielle Anki EDN
+- **AnkiWeb** : `Outils > Greffons > Acquérir des greffons...` → code **`2135076010`**.
+- **Site Anki EDN** : [c2su.github.io/Anki_EDN](https://c2su.github.io/Anki_EDN/)
+- **Discord** : [discord.gg/2A7zHAEBYt](https://discord.gg/2A7zHAEBYt)
+- **Code source** : [github.com/C2SU/Anki_EDN_NID](https://github.com/C2SU/Anki_EDN_NID)
