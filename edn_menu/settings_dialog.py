@@ -104,9 +104,9 @@ RECOMMENDED_ADDONS_CATALOG = [
 
     {
 
-        "id": "1201122026",
+        "id": "1674438508",
 
-        "alt_ids": ["Anki_EDN_Stats", "1201122026"],
+        "alt_ids": ["Anki_EDN_Stats", "1674438508", "1201122026"],
 
         "module_id": "edn_progress",
 
@@ -114,7 +114,7 @@ RECOMMENDED_ADDONS_CATALOG = [
 
         "description": "Statistiques d'avancement, maîtrise et difficulté des items EDN.",
 
-        "url": "https://ankiweb.net/shared/info/1201122026",
+        "url": "https://ankiweb.net/shared/info/1674438508",
 
         "is_core_edn": True,
 
@@ -215,24 +215,6 @@ RECOMMENDED_ADDONS_CATALOG = [
 
     {
 
-        "id": "501542723",
-
-        "alt_ids": ["501542723", "Auto Sync"],
-
-        "module_id": None,
-
-        "name": "Auto Sync",
-
-        "description": "Synchronisation automatique à l'ouverture et fermeture d'Anki.",
-
-        "url": "https://ankiweb.net/shared/info/501542723",
-
-        "is_core_edn": False,
-
-    },
-
-    {
-
         "id": "161867424",
 
         "alt_ids": ["161867424", "Flux V3", "1771074083", "Review Heatmap"],
@@ -295,7 +277,9 @@ DEFAULT_LINKED_CARDS_CONFIG = {
 
     ],
 
-    "mirror_link_on_paste": True
+    "mirror_link_on_paste": True,
+
+    "show_preview_nav_bar": True
 
 }
 
@@ -737,6 +721,22 @@ class EDNSettingsDialog(QDialog):
 
                     mgr.writeConfig(aid, cfg)
 
+        import sys
+        for mod_name in ("Anki_EDN_Lier_les_cartes.linked_cards", "445658251.linked_cards"):
+            mod = sys.modules.get(mod_name)
+            if mod and hasattr(mod, "invalidate_card_script_cache"):
+                try:
+                    mod.invalidate_card_script_cache()
+                except Exception:
+                    pass
+        if "show_preview_nav_bar" in updates:
+            try:
+                if mw and getattr(mw, "reviewer", None) and getattr(mw.reviewer, "web", None):
+                    val_js = "true" if updates["show_preview_nav_bar"] else "false"
+                    mw.reviewer.web.eval(f"window._ednShowPreviewNavBarCfg = {val_js};")
+            except Exception:
+                pass
+
 
 
     def setup_ui(self, initial_tab=0):
@@ -952,7 +952,11 @@ class EDNSettingsDialog(QDialog):
 
             }}
 
-            QToolTip, CustomLabel, QLabel[customTooltip="true"] {{
+            QDialog#ednSettingsDialog QToolTip,
+            QDialog#ednSettingsDialog QTipLabel,
+            QToolTip,
+            CustomLabel,
+            QLabel[customTooltip="true"] {{
 
                 background-color: {T["tooltip_bg"]};
 
@@ -969,6 +973,15 @@ class EDNSettingsDialog(QDialog):
             }}
 
         """)
+
+        try:
+            from aqt.qt import QToolTip
+            tip_pal = QToolTip.palette()
+            tip_pal.setColor(QPalette.ColorRole.ToolTipBase, QColor(T["tooltip_bg"]))
+            tip_pal.setColor(QPalette.ColorRole.ToolTipText, QColor(T["tooltip_text"]))
+            QToolTip.setPalette(tip_pal)
+        except Exception:
+            pass
 
 
 
@@ -1853,6 +1866,61 @@ class EDNSettingsDialog(QDialog):
 
 
 
+        # Section 3b : Interface & Outils EDN
+
+        container_layout.addSpacing(6)
+
+        tools_header = make_selectable_label(
+
+            f"<span style='font-size: 13.5px; font-weight: bold; color: {T['text_main']};'>Interface & Outils EDN</span>"
+
+        )
+
+        container_layout.addWidget(tools_header)
+
+
+
+        tools_frame = QFrame()
+
+        tools_frame.setStyleSheet(f"""
+
+            QFrame {{
+
+                background-color: {T["bg_card"]};
+
+                border: 1px solid {T["border_card"]};
+
+                border-radius: 6px;
+
+            }}
+
+        """)
+
+        tools_frame_layout = QVBoxLayout(tools_frame)
+
+        tools_frame_layout.setContentsMargins(14, 10, 14, 10)
+
+        tools_frame_layout.setSpacing(8)
+
+
+
+        self.cb_enable_unlock_item = QCheckBox(
+            "Afficher l'outil « Débloquer un item étudié » (accueil, menu EDN et paquets filtrés)"
+        )
+
+        self.cb_enable_unlock_item.setChecked(self.prefs.get("enableUnlockItemTool", True))
+
+        self.cb_enable_unlock_item.setToolTip(
+            "Affiche ou masque le bouton « Débloquer un item étudié » sur l'écran d'accueil, "
+            "dans le menu EDN et dans le générateur de paquets filtrés."
+        )
+
+        tools_frame_layout.addWidget(self.cb_enable_unlock_item)
+
+        container_layout.addWidget(tools_frame)
+
+
+
         # ── Protection des modifications (AnkiCollab) ──
 
         protect_header = make_selectable_label(
@@ -2456,25 +2524,77 @@ class EDNSettingsDialog(QDialog):
 
 
 
-        # Toggle 2 : Pictogrammes Desktop & Mobile
-
+        # Toggle 2 : Pictogrammes Desktop & Mobile (sur la même ligne)
+        icons_row = QHBoxLayout()
+        icons_row.setSpacing(12)
         self.cb_icons = QCheckBox("Pictogrammes de matière (sur cet ordinateur)")
-
         self.cb_icons.setChecked(self.prefs.get("showSpecialtyIcon", True))
-
         self.cb_icons.setToolTip("Affiche automatiquement les icônes de spécialités médicales (Cardio, Neuro, Hémato...) au-dessus du Recto sur ordinateur.")
-
-        gv_layout.addWidget(self.cb_icons)
-
-
-
-        self.cb_icons_mobile = QCheckBox("Pictogrammes de matière (sur mobile)")
-
+        icons_row.addWidget(self.cb_icons)
+        icons_row.addStretch()
+        self.cb_icons_mobile = QCheckBox("Activer sur mobile")
+        self.cb_icons_mobile.setMinimumWidth(145)
         self.cb_icons_mobile.setChecked(self.prefs.get("showSpecialtyIconMobile", False))
-
         self.cb_icons_mobile.setToolTip("Affiche les icônes de spécialités médicales lors de vos révisions sur smartphone (AnkiMobile / AnkiDroid).")
+        icons_row.addWidget(self.cb_icons_mobile)
+        gv_layout.addLayout(icons_row)
 
-        gv_layout.addWidget(self.cb_icons_mobile)
+        # Toggle 2b : Étoiles "tombé" Desktop & Mobile (sur la même ligne)
+        tombe_row = QHBoxLayout()
+        tombe_row.setSpacing(12)
+        self.cb_tombe_stars = QCheckBox("Étoiles « tombé » (sur cet ordinateur)")
+        self.cb_tombe_stars.setChecked(self.prefs.get("showTombeStars", True))
+        self.cb_tombe_stars.setToolTip(
+            "Affiche en haut à gauche des cartes (recto et verso) autant d'étoiles que d'occurrences\n"
+            "d'annales où la carte est tombée (tag tombé::X-fois, maximum configurable, 3 par défaut ; sources dans Références)."
+        )
+        tombe_row.addWidget(self.cb_tombe_stars)
+
+        self.spin_max_tombe_stars = QSpinBox()
+        self.spin_max_tombe_stars.setRange(1, 20)
+        self.spin_max_tombe_stars.setValue(int(self.prefs.get("maxTombeStars", 3)))
+        self.spin_max_tombe_stars.setPrefix("Max : ")
+        self.spin_max_tombe_stars.setSuffix(" ★")
+        self.spin_max_tombe_stars.setMaximumWidth(100)
+        self.spin_max_tombe_stars.setToolTip(
+            "Nombre maximal d'étoiles « tombé » affichées en haut à gauche des cartes (3 par défaut)."
+        )
+        tombe_row.addWidget(self.spin_max_tombe_stars)
+
+        tombe_row.addStretch()
+        self.cb_tombe_stars_mobile = QCheckBox("Activer sur mobile")
+        self.cb_tombe_stars_mobile.setMinimumWidth(145)
+        self.cb_tombe_stars_mobile.setChecked(self.prefs.get("showTombeStarsMobile", True))
+        self.cb_tombe_stars_mobile.setToolTip(
+            "Affiche les étoiles « tombé » en haut à gauche des cartes lors de vos révisions sur smartphone (AnkiMobile / AnkiDroid)."
+        )
+        tombe_row.addWidget(self.cb_tombe_stars_mobile)
+        gv_layout.addLayout(tombe_row)
+
+        def _update_tombe_stars_state():
+            self.spin_max_tombe_stars.setEnabled(
+                self.cb_tombe_stars.isChecked() or self.cb_tombe_stars_mobile.isChecked()
+            )
+
+        self.cb_tombe_stars.stateChanged.connect(lambda _s: _update_tombe_stars_state())
+        self.cb_tombe_stars_mobile.stateChanged.connect(lambda _s: _update_tombe_stars_state())
+        _update_tombe_stars_state()
+        self._update_tombe_stars_state = _update_tombe_stars_state
+
+
+
+        # Toggle 2c : Infobulles au survol des symboles et abréviations médicales
+
+        self.cb_symbol_tooltips = QCheckBox("Infobulles explicatives au survol des symboles et abréviations (☐, ◊, PDCB...)")
+
+        self.cb_symbol_tooltips.setChecked(self.prefs.get("showSymbolTooltips", True))
+
+        self.cb_symbol_tooltips.setToolTip(
+            "Entoure automatiquement les symboles (☐, ◊, ∀, ¬...) et abréviations médicales (PDCB, TMO, aTDM...)\n"
+            "d'une infobulle native au survol pendant la révision pour apprendre le code de Léo Picat sans quitter sa carte."
+        )
+
+        gv_layout.addWidget(self.cb_symbol_tooltips)
 
 
 
@@ -2490,37 +2610,25 @@ class EDNSettingsDialog(QDialog):
 
 
 
-        # Toggle 3b : Drapeau virtuel pour les nouvelles cartes (sur cet ordinateur)
-
+        # Toggle 3b & 3c : Drapeau virtuel pour les nouvelles cartes Desktop & Mobile (sur la même ligne)
+        virtual_new_row = QHBoxLayout()
+        virtual_new_row.setSpacing(12)
         self.cb_virtual_new_pc = QCheckBox("Drapeau virtuel pour les nouvelles cartes (sur cet ordinateur)")
-
         self.cb_virtual_new_pc.setChecked(self.prefs.get("virtualBlueFlagForNewCards", False))
-
         self.cb_virtual_new_pc.setToolTip(
-
             "Affiche l'encadrement coloré sur les cartes neuves lors de leur toute première révision (recto et verso) sur ordinateur,\n"
-
             "sans modifier le drapeau dans la base Anki. L'encadrement disparaît automatiquement dès la deuxième révision."
-
         )
-
-        gv_layout.addWidget(self.cb_virtual_new_pc)
-
-
-
-        # Toggle 3c : Drapeau virtuel pour les nouvelles cartes (sur mobile)
-
-        self.cb_virtual_new_mobile = QCheckBox("Drapeau virtuel pour les nouvelles cartes (sur mobile)")
-
+        virtual_new_row.addWidget(self.cb_virtual_new_pc)
+        virtual_new_row.addStretch()
+        self.cb_virtual_new_mobile = QCheckBox("Activer sur mobile")
+        self.cb_virtual_new_mobile.setMinimumWidth(145)
         self.cb_virtual_new_mobile.setChecked(self.prefs.get("virtualBlueFlagForNewCardsMobile", False))
-
         self.cb_virtual_new_mobile.setToolTip(
-
             "Affiche l'encadrement coloré sur les cartes neuves lors de leur première révision sur smartphone (AnkiMobile / AnkiDroid)."
-
         )
-
-        gv_layout.addWidget(self.cb_virtual_new_mobile)
+        virtual_new_row.addWidget(self.cb_virtual_new_mobile)
+        gv_layout.addLayout(virtual_new_row)
 
 
 
@@ -3279,6 +3387,13 @@ class EDNSettingsDialog(QDialog):
         )
 
         gp_layout.addWidget(self.cb_preview_dual_flags)
+
+        self.cb_show_preview_nav_bar = QCheckBox("Afficher la barre de navigation dans l'aperçu imbriqué (← Retour / Niveau)")
+        self.cb_show_preview_nav_bar.setChecked(self.linked_cards_cfg.get("show_preview_nav_bar", True))
+        self.cb_show_preview_nav_bar.setToolTip(
+            "Si coché, affiche en haut de la miniature d'aperçu imbriqué le bouton « ← Retour » et l'indicateur de niveau."
+        )
+        gp_layout.addWidget(self.cb_show_preview_nav_bar)
 
 
 
@@ -4097,6 +4212,15 @@ class EDNSettingsDialog(QDialog):
 
         self.cb_icons_mobile.setChecked(DEFAULT_PREFS["showSpecialtyIconMobile"])
 
+        self.cb_tombe_stars.setChecked(DEFAULT_PREFS["showTombeStars"])
+
+        self.cb_tombe_stars_mobile.setChecked(DEFAULT_PREFS["showTombeStarsMobile"])
+
+        self.spin_max_tombe_stars.setValue(DEFAULT_PREFS["maxTombeStars"])
+
+        if hasattr(self, "_update_tombe_stars_state"):
+            self._update_tombe_stars_state()
+
         self.cb_flags.setChecked(DEFAULT_PREFS["showFlagBorders"])
 
         self.cb_virtual_new_pc.setChecked(DEFAULT_PREFS["virtualBlueFlagForNewCards"])
@@ -4138,6 +4262,12 @@ class EDNSettingsDialog(QDialog):
         self.cb_auto_capitalize_linked_cards.setChecked(DEFAULT_PREFS.get("autoCapitalizeLinkedCards", True))
 
         self.cb_clean_clipboard_formatting.setChecked(DEFAULT_PREFS.get("cleanClipboardFormatting", True))
+
+        self.cb_symbol_tooltips.setChecked(DEFAULT_PREFS.get("showSymbolTooltips", True))
+
+        if hasattr(self, "cb_enable_unlock_item"):
+
+            self.cb_enable_unlock_item.setChecked(DEFAULT_PREFS.get("enableUnlockItemTool", True))
 
 
 
@@ -4187,6 +4317,8 @@ class EDNSettingsDialog(QDialog):
 
         self.cb_gui_recto_only.setChecked(DEFAULT_LINKED_CARDS_CONFIG["gui_recto_only_cb_state"])
 
+        self.cb_show_preview_nav_bar.setChecked(DEFAULT_LINKED_CARDS_CONFIG["show_preview_nav_bar"])
+
 
 
         self.cb_virtual_flag_preview.setChecked(DEFAULT_PREFS["virtualBlueFlagForNewCards"])
@@ -4223,7 +4355,7 @@ class EDNSettingsDialog(QDialog):
 
 
 
-        tooltip("Valeurs par défaut rétablies. Cliquez sur Enregistrer pour appliquer.")
+        tooltip("Valeurs par défaut rétablies. Cliquez sur Valider et Sauvegarder pour appliquer.")
 
 
 
@@ -4360,6 +4492,12 @@ class EDNSettingsDialog(QDialog):
 
         self.prefs["showSpecialtyIconMobile"] = self.cb_icons_mobile.isChecked()
 
+        self.prefs["showTombeStars"] = self.cb_tombe_stars.isChecked()
+
+        self.prefs["showTombeStarsMobile"] = self.cb_tombe_stars_mobile.isChecked()
+
+        self.prefs["maxTombeStars"] = self.spin_max_tombe_stars.value()
+
         self.prefs["showFlagBorders"] = self.cb_flags.isChecked()
 
         self.prefs["virtualBlueFlagForNewCards"] = self.cb_virtual_new_pc.isChecked()
@@ -4390,11 +4528,37 @@ class EDNSettingsDialog(QDialog):
 
         self.prefs["cleanClipboardFormatting"] = self.cb_clean_clipboard_formatting.isChecked()
 
+        self.prefs["showSymbolTooltips"] = self.cb_symbol_tooltips.isChecked()
+
+        if hasattr(self, "cb_enable_unlock_item"):
+
+            self.prefs["enableUnlockItemTool"] = self.cb_enable_unlock_item.isChecked()
+
 
 
         save_prefs(self.prefs)
 
         _push_prefs_to_webview()
+        try:
+            if mw and getattr(mw, "state", None) == "review" and getattr(mw, "reviewer", None) and mw.reviewer.card:
+                if hasattr(mw.reviewer, "_redraw_current_card"):
+                    mw.reviewer._redraw_current_card()
+        except Exception:
+            pass
+
+        try:
+
+            from .unlock_item import set_unlock_item_menu_visibility
+
+            set_unlock_item_menu_visibility(self.prefs.get("enableUnlockItemTool", True))
+
+            if mw and getattr(mw, "state", None) == "deckBrowser" and getattr(mw, "deckBrowser", None):
+
+                mw.deckBrowser.refresh()
+
+        except Exception:
+
+            pass
 
 
 
@@ -4502,7 +4666,9 @@ class EDNSettingsDialog(QDialog):
 
             "gui_recto_only_cb_state": self.cb_gui_recto_only.isChecked(),
 
-            "hidden_preview_sections": hiddens
+            "hidden_preview_sections": hiddens,
+
+            "show_preview_nav_bar": self.cb_show_preview_nav_bar.isChecked(),
 
         }
 

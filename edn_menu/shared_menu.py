@@ -13,8 +13,9 @@ from aqt.qt import *
 from typing import Callable, Optional, Dict, List
 
 import json
-
 import os
+import re
+import sys
 
 
 
@@ -49,6 +50,7 @@ def _get_registry() -> dict:
         _local_registry.clear()
 
     mw._edn_registered_modules.pop('anki_edn_nid', None)
+
     return mw._edn_registered_modules
 
 
@@ -211,29 +213,21 @@ def protect_user_edits_now(parent=None) -> int:
 
 def show_onboarding_guide(parent=None, updated: bool = False) -> None:
 
-    """Open the Anki EDN onboarding & installation guide."""
+    """Open the official Anki EDN tutorial in the web browser (no popup)."""
+
+    url = "https://c2su.github.io/Anki_EDN/Anki_EDN.html"
 
     try:
 
-        try:
+        from aqt.qt import QDesktopServices, QUrl
 
-            if __package__:
+        QDesktopServices.openUrl(QUrl(url))
 
-                from .guide import show_onboarding_guide as _show
+    except Exception:
 
-            else:
+        import webbrowser
 
-                from guide import show_onboarding_guide as _show
-
-        except (ImportError, ModuleNotFoundError):
-
-            from Anki_EDN_Installer.guide import show_onboarding_guide as _show
-
-        _show(parent=parent, updated=updated)
-
-    except Exception as e:
-
-        print(f"[shared_menu] Erreur ouverture guide: {e}")
+        webbrowser.open(url)
 
 
 
@@ -275,8 +269,8 @@ def _ensure_standard_menu_actions(menu) -> None:
         txt = act.text() or ""
         obj = act.objectName() or ""
         if (
-            obj in ("EDN_Guide_Action", "EDN_Protect_Action", "EDN_Manual_Protect_Action")
-            or "Guide" in txt
+            obj in ("EDN_Guide_Action", "EDN_Protect_Action", "EDN_Manual_Protect_Action", "EDN_Check_Updates_Action")
+            or "Guide" in txt or "Vérifier les nouveautés" in txt
             or ("Prot" in txt and "champ" in txt.lower())
             or "Importer les symboles" in txt
             or "étiquette à la volée" in txt.lower()
@@ -409,7 +403,8 @@ def get_edn_menu():
 
         standard_labels = {
             "Paramètres EDN...",
-            "Rétablir les réglages du tuto..."
+            "Rétablir les réglages du tuto...",
+            "Vérifier les nouveautés du paquet"
         }
 
         seen_texts = set()
@@ -433,8 +428,11 @@ def get_edn_menu():
 
 
 def register_module(module_id: str, name: str, description: str = "", 
+
                    default_enabled: bool = True):
+
     if module_id == "anki_edn_nid":
+
         return False
 
     """
@@ -487,7 +485,11 @@ def should_initialize_module(module_id: str) -> bool:
 
 def register_action(module_id: str, label: str, callback: Callable, 
 
-                   shortcut: Optional[str] = None, icon: Optional[str] = None):
+                   shortcut: Optional[str] = None, icon: Optional[str] = None,
+
+                   shortcut_key: Optional[str] = None,
+
+                   shortcut_context=None):
 
     """Register a menu action for a module idempotently."""
 
@@ -497,13 +499,47 @@ def register_action(module_id: str, label: str, callback: Callable,
 
     
 
+    action_key = shortcut_key or f"{module_id}_{label}"
+
+    registry = _get_registry()
+
+    if module_id in registry:
+
+        found_act = False
+
+        for act_info in registry[module_id]["actions"]:
+
+            if act_info.get("label") == label:
+
+                act_info["shortcut"] = shortcut
+
+                act_info["shortcut_key"] = action_key
+
+                found_act = True
+
+                break
+
+        if not found_act:
+
+            registry[module_id]["actions"].append({
+
+                "label": label,
+
+                "shortcut": shortcut,
+
+                "shortcut_key": action_key,
+
+                "action": None
+
+            })
+
+
+
     menu = get_edn_menu()
 
     if not menu:
 
         return None
-
-
 
     action_obj_name = f"EDN_Action_{module_id}_{label}"
 
@@ -527,11 +563,13 @@ def register_action(module_id: str, label: str, callback: Callable,
 
                 try:
 
-                    custom_shortcut = get_shortcut(f"{module_id}_{label}", shortcut)
+                    custom_shortcut = get_shortcut(action_key, shortcut)
 
                     existing_action.setShortcut(QKeySequence(custom_shortcut))
 
-                    existing_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+                    ctx = shortcut_context if shortcut_context is not None else Qt.ShortcutContext.ApplicationShortcut
+
+                    existing_action.setShortcutContext(ctx)
 
                 except Exception:
 
@@ -543,7 +581,9 @@ def register_action(module_id: str, label: str, callback: Callable,
 
     # Create action
 
-    action = QAction(label, mw)
+    parent_w = mw if isinstance(mw, QObject) else None
+
+    action = QAction(label, parent_w)
 
     action.setObjectName(action_obj_name)
 
@@ -555,11 +595,13 @@ def register_action(module_id: str, label: str, callback: Callable,
 
         try:
 
-            custom_shortcut = get_shortcut(f"{module_id}_{label}", shortcut)
+            custom_shortcut = get_shortcut(action_key, shortcut)
 
             action.setShortcut(QKeySequence(custom_shortcut))
 
-            action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+            ctx = shortcut_context if shortcut_context is not None else Qt.ShortcutContext.ApplicationShortcut
+
+            action.setShortcutContext(ctx)
 
             print(f"[shared_menu] Set shortcut '{custom_shortcut}' for {label}")
 
@@ -571,7 +613,7 @@ def register_action(module_id: str, label: str, callback: Callable,
 
     actions = menu.actions()
 
-    standard_ids = {"EDN_Guide_Action", "EDN_Tuto_Settings_Action", "EDN_Settings_Action"}
+    standard_ids = {"EDN_Tuto_Settings_Action", "EDN_Settings_Action"}
 
     insert_before = None
 
@@ -617,6 +659,8 @@ def register_action(module_id: str, label: str, callback: Callable,
 
             "shortcut": shortcut,
 
+            "shortcut_key": action_key,
+
             "action": action
 
         })
@@ -629,7 +673,9 @@ def register_action(module_id: str, label: str, callback: Callable,
 
 def register_action_shortcut_only(module_id: str, label: str, callback: Optional[Callable] = None, 
 
-                                  shortcut: Optional[str] = None, shortcut_key: Optional[str] = None):
+                                  shortcut: Optional[str] = None, shortcut_key: Optional[str] = None,
+
+                                  shortcut_context=None):
 
     """
 
@@ -687,7 +733,9 @@ def register_action_shortcut_only(module_id: str, label: str, callback: Optional
 
         action.setShortcut(QKeySequence(effective_shortcut))
 
-        action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+        ctx = shortcut_context if shortcut_context is not None else Qt.ShortcutContext.ApplicationShortcut
+
+        action.setShortcutContext(ctx)
 
 
 
@@ -755,73 +803,50 @@ DEFAULT_MULTI_WINDOW_CONFIG = {
 
 
 
+_CACHED_CONFIG_MTIME = 0.0
+
 def get_config() -> dict:
-
-    """Load EDN configuration."""
-
-    global _CACHED_CONFIG
-
-    if mw and getattr(mw, "_edn_cached_shared_config", None) is not None:
-
-        _CACHED_CONFIG = mw._edn_cached_shared_config
-
-        return _CACHED_CONFIG
-
-    if _CACHED_CONFIG is not None:
-
-        return _CACHED_CONFIG
-
+    """Load EDN configuration with automatic reload on disk update."""
+    global _CACHED_CONFIG, _CACHED_CONFIG_MTIME
     config_path = _get_config_path()
-
     if config_path and os.path.exists(config_path):
-
         try:
-
-            with open(config_path, 'r', encoding='utf-8') as f:
-
-                _CACHED_CONFIG = json.load(f)
-
-                if mw:
-
-                    mw._edn_cached_shared_config = _CACHED_CONFIG
-
+            mtime = os.path.getmtime(config_path)
+            if _CACHED_CONFIG is not None and mtime == _CACHED_CONFIG_MTIME:
                 return _CACHED_CONFIG
-
-        except:
-
+            with open(config_path, "r", encoding="utf-8") as f:
+                _CACHED_CONFIG = json.load(f)
+                _CACHED_CONFIG_MTIME = mtime
+                if mw:
+                    mw._edn_cached_shared_config = _CACHED_CONFIG
+                return _CACHED_CONFIG
+        except Exception:
             pass
-
+    if mw and getattr(mw, "_edn_cached_shared_config", None) is not None:
+        return mw._edn_cached_shared_config
+    if _CACHED_CONFIG is not None:
+        return _CACHED_CONFIG
     _CACHED_CONFIG = {"modules": {}, "shortcuts": {}, "protect_user_edits": False}
-
     if mw:
-
         mw._edn_cached_shared_config = _CACHED_CONFIG
-
     return _CACHED_CONFIG
 
 
-
 def save_config(config: dict):
-
     """Save EDN configuration."""
-
-    global _CACHED_CONFIG
-
+    global _CACHED_CONFIG, _CACHED_CONFIG_MTIME
     _CACHED_CONFIG = dict(config)
-
     if mw:
-
         mw._edn_cached_shared_config = _CACHED_CONFIG
-
     config_path = _get_config_path()
-
     if not config_path:
-
         return
-
-    with open(config_path, 'w', encoding='utf-8') as f:
-
+    with open(config_path, "w", encoding="utf-8") as f:
         json.dump(config, f, indent=2, ensure_ascii=False)
+    try:
+        _CACHED_CONFIG_MTIME = os.path.getmtime(config_path)
+    except Exception:
+        pass
 
 
 
@@ -1038,9 +1063,116 @@ def _initialize_card_styles_on_start():
 
 
 
+_RE_NID_CANDIDATE = re.compile(r'(?<!\d)\d{10,}(?!\d)')
+_RE_KBD_CLICKABLE = re.compile(
+    r'<kbd\b[^>]*\bclass=["\'][^"\']*\bclickable_cards\b[^"\']*["\'][^>]*>(.*?)</kbd>',
+    re.IGNORECASE | re.DOTALL,
+)
+_RE_EDN_NID_SPAN = re.compile(
+    r'<span\b([^>]*\bclass=["\'][^"\']*\bedn-nid\b[^"\']*["\'][^>]*)>\s*(\d{10,})\s*</span>',
+    re.IGNORECASE | re.DOTALL,
+)
+_RE_DISPLAY_NONE = re.compile(r'display\s*:\s*none', re.IGNORECASE)
+_RE_HTML_TAGS = re.compile(r'<[^>]+>')
+_BROWSER_NID_MASK_BUILTIN_COLS = frozenset({"noteFld", "question", "answer"})
+_BROWSER_NID_MASK_EXCLUDED_FIELDS = frozenset(
+    {"cartes liées", "cartes liees", "nid", "id", "note id", "card id"}
+)
+
+
+def _is_text_column_for_nid_masking(col_key: str) -> bool:
+    """Return True if the Browser column displays note text where inline NIDs should be hidden."""
+    if col_key in _BROWSER_NID_MASK_BUILTIN_COLS:
+        return True
+    if isinstance(col_key, str) and col_key.startswith("_field_"):
+        field_name = col_key[7:].strip().lower()
+        return field_name not in _BROWSER_NID_MASK_EXCLUDED_FIELDS
+    return False
+
+
+def _extract_hidden_hyperlink_nids(fields) -> set:
+    """Extract NIDs belonging to hidden inline hyperlinks across a note's HTML fields."""
+    hidden_nids = set()
+    for field_html in fields:
+        if not field_html or "edn-nid" not in field_html.lower():
+            continue
+        for m_kbd in _RE_KBD_CLICKABLE.finditer(field_html):
+            inner = m_kbd.group(1)
+            spans = list(_RE_EDN_NID_SPAN.finditer(inner))
+            if not spans:
+                continue
+            remainder = _RE_EDN_NID_SPAN.sub("", inner)
+            has_visible_text = bool(_RE_HTML_TAGS.sub("", remainder).replace("&nbsp;", " ").strip())
+            for m_span in spans:
+                attrs, nid = m_span.group(1), m_span.group(2)
+                if _RE_DISPLAY_NONE.search(attrs) or has_visible_text:
+                    hidden_nids.add(nid)
+        for m_span in _RE_EDN_NID_SPAN.finditer(field_html):
+            if _RE_DISPLAY_NONE.search(m_span.group(1)):
+                hidden_nids.add(m_span.group(2))
+    return hidden_nids
+
+
+def _mask_hyperlink_nids_in_browser_row(item_id, is_notes_mode, row, active_columns) -> None:
+    """Strip hidden inline hyperlink NIDs from Browser text cells."""
+    candidate_indices = []
+    cells = getattr(row, "cells", None)
+    if not cells:
+        return
+    num_cells = len(cells)
+    for idx, col_key in enumerate(active_columns):
+        if idx >= num_cells:
+            break
+        if _is_text_column_for_nid_masking(col_key):
+            cell_text = getattr(cells[idx], "text", None)
+            if cell_text and _RE_NID_CANDIDATE.search(cell_text):
+                candidate_indices.append(idx)
+    if not candidate_indices:
+        return
+
+    col = getattr(mw, "col", None) if mw else None
+    if col is None:
+        return
+    try:
+        if is_notes_mode:
+            note = col.get_note(item_id)
+        else:
+            card = col.get_card(item_id)
+            note = card.note() if card is not None else None
+    except Exception:
+        return
+    if note is None or not getattr(note, "fields", None):
+        return
+
+    hidden_nids = _extract_hidden_hyperlink_nids(note.fields)
+    if not hidden_nids:
+        return
+
+    pat = re.compile(
+        rf'(?<!\d)(?:{"|".join(re.escape(n) for n in sorted(hidden_nids, key=len, reverse=True))})(?!\d)'
+    )
+    for idx in candidate_indices:
+        cells[idx].text = pat.sub("", cells[idx].text)
+
+
+def _install_browser_nid_hider() -> None:
+    """Register the Browser NID masking hook once, after other addons' import-time hooks."""
+    if getattr(sys, "_edn_browser_nid_hider_installed", False):
+        return
+    try:
+        from aqt import gui_hooks as _hooks
+    except ImportError:
+        return
+    if hasattr(_hooks, "browser_did_fetch_row"):
+        _hooks.browser_did_fetch_row.append(_mask_hyperlink_nids_in_browser_row)
+        sys._edn_browser_nid_hider_installed = True
+
+
 from aqt import gui_hooks
 
-gui_hooks.profile_did_open.append(_initialize_card_styles_on_start)
+if hasattr(gui_hooks, "profile_did_open"):
+    gui_hooks.profile_did_open.append(_initialize_card_styles_on_start)
+    gui_hooks.profile_did_open.append(_install_browser_nid_hider)
 
 
 

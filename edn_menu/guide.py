@@ -302,70 +302,21 @@ def get_guide_html(dark: bool = False, updated: bool = False) -> str:
 
 
 def show_onboarding_guide(parent=None, updated: bool = False) -> None:
-    """Display the onboarding guide in a modal dialog."""
+    """Ouvre le tutoriel officiel Anki EDN dans le navigateur web (popup textuelle retiree)."""
+    url = "https://c2su.github.io/Anki_EDN/Anki_EDN.html"
     try:
-        from .shared_menu import get_config, save_config
-    except ImportError:
-        from shared_menu import get_config, save_config
-
-    dark = is_dark_mode()
-    d = QDialog(parent or mw)
-    d.setWindowTitle("Guide d'installation et de synchronisation — Anki EDN")
-
-    lay = QVBoxLayout(d)
-    lay.setContentsMargins(12, 12, 12, 12)
-    lay.setSpacing(10)
-
-    view = QTextBrowser()
-    view.setOpenExternalLinks(True)
-    view.setHtml(get_guide_html(dark=dark, updated=updated))
-    lay.addWidget(view)
-
-    bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
-    ok_btn = bb.button(QDialogButtonBox.StandardButton.Ok)
-    if ok_btn:
-        ok_btn.setText("J'ai compris")
-    bb.accepted.connect(d.accept)
-    lay.addWidget(bb)
-
-    d.resize(720, 680)
-
-    # Persist that user has seen this version
-    cfg = get_config()
-    cfg["guide_seen_version"] = GUIDE_VERSION
-    save_config(cfg)
-
-    d.exec()
+        from aqt.qt import QDesktopServices, QUrl
+        QDesktopServices.openUrl(QUrl(url))
+    except Exception:
+        import webbrowser
+        webbrowser.open(url)
 
 
 def _on_profile_open() -> None:
-    """Prompt user once on profile open if this version of the guide was not seen."""
-    if not mw:
-        return
-    try:
-        from .shared_menu import get_config
-    except ImportError:
-        from shared_menu import get_config
-
-    cfg = get_config()
-    seen = cfg.get("guide_seen_version")
-    if seen == GUIDE_VERSION:
-        return
-
-    updated = bool(seen)
-    timer = QTimer(mw)
-
-    def tick() -> None:
-        if mw.col is None:
-            timer.stop()
-        elif not mw.progress.busy() and QApplication.activeModalWidget() is None:
-            timer.stop()
-            show_onboarding_guide(parent=mw, updated=updated)
-
-    timer.timeout.connect(tick)
-    QTimer.singleShot(2500, lambda: timer.start(1000))
+    """Desactive : aucune popup au demarrage."""
+    pass
 
 
 def init_guide_hooks() -> None:
-    """Register profile opening hook."""
-    gui_hooks.profile_did_open.append(_on_profile_open)
+    """Initialisation du module guide : la popup automatique au demarrage est retiree."""
+    pass

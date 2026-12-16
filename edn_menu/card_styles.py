@@ -29,6 +29,9 @@ DEFAULT_PREFS = {
     "rank_color_c": "#38A169",
     "showSpecialtyIcon": True,
     "showSpecialtyIconMobile": False,
+    "showTombeStars": True,
+    "showTombeStarsMobile": False,
+    "maxTombeStars": 3,
     "showFlagBorders": True,
     "virtualBlueFlagForNewCards": False,
     "virtualBlueFlagForNewCardsMobile": False,
@@ -44,7 +47,403 @@ DEFAULT_PREFS = {
     "autoCapitalizeFields": True,
     "autoCapitalizeLinkedCards": True,
     "cleanClipboardFormatting": True,
+    "showSymbolTooltips": True,
+    "enableUnlockItemTool": True,
 }
+
+SYMBOL_TOOLTIPS_MAP = {
+    "››": "Début",
+    "≫": "Début",
+    "/|": "Ou",
+    "☐": "Il faut / toujours",
+    "◊": "Parfois / il est possible",
+    "∀": "Pour tout / tous les",
+    "∃": "Il existe / il est possible",
+    "¬": "Pas / non / dans le cas contraire",
+    "Ø": "Non / aucun / absence de",
+    "∅": "Non / aucun / absence de",
+    "‡": "Arrêt",
+    "↕": "Arrêt",
+    "›": "Puis / ensuite / en énième intention",
+    "∨": "Et/ou",
+    "α": "Est proportionnel à / en fonction de / dépend de",
+    "♆": "Psychiatrique",
+    "ψ": "Psychiatrique",
+    "±": "Plus ou moins",
+    "≈": "Environ / analogue à",
+    "≠": "Différent de",
+    "≡": "Équivalent à / synonyme",
+    "→": "Entraîne / donne / vers",
+    "↗": "Augmentation / hausse",
+    "↘": "Diminution / baisse",
+    "←": "Causé par / secondaire à",
+    "↑": "Augmentation / élevé",
+    "↓": "Diminution / bas",
+    "↔": "Pendant / durant",
+    "⇒": "Implique / entraîne",
+}
+
+ABBR_TOOLTIPS_MAP = {
+    "PDCB": "Perte de conscience brève",
+    "TMO": "Traitement médicamenteux optimal",
+    "aTDM": "Scanner injecté (angio-TDM)",
+    "ECR": "Essai contrôlé randomisé",
+    "ITT": "Intention de traiter",
+    "ATCD": "Antécédent",
+    "FdR": "Facteur de risque",
+    "FDR": "Facteur de risque",
+    "svr": "Sévère",
+    "ctrl": "Contrôle",
+    "panpan": "Relation sexuelle",
+    "vx": "Vaisseaux",
+    "Ag": "Antigène",
+    "Ac": "Anticorps",
+    "sup.": "Superficiel ou supérieur",
+    "inf.": "Inférieur",
+    "lat.": "Latéral",
+    "méd.": "Médian ou médial",
+    "sem.": "Semaine",
+    "spp.": "Espèces (species)",
+    "vx.": "Vaisseaux",
+    "v.": "Veine(s)",
+    "fam.": "Familial(e)",
+    "int.": "Interne / intérieur",
+    "ext.": "Externe / extérieur",
+    "d.": "Droit(e)",
+    "ed.": "Édition",
+    "NFS": "Numération formule sanguine",
+    "AINS": "Anti-inflammatoire non stéroïdien",
+    "SA": "Semaines d'aménorrhée",
+    "CRP": "Protéine C-réactive",
+    "VHB": "Virus de l'hépatite B",
+    "PeC": "Prise en charge",
+    "PA": "Pression artérielle",
+    "IM": "Intramusculaire",
+    "CI": "Contre-indication / contre-indiqué",
+    "VHC": "Virus de l'hépatite C",
+    "HTIC": "Hypertension intracrânienne",
+    "PAS": "Pression artérielle systolique",
+    "ECBU": "Examen cytobactériologique des urines",
+    "CV": "Cardiovasculaire",
+    "CMV": "Cytomégalovirus",
+    "PNN": "Polynucléaires neutrophiles",
+    "AMM": "Autorisation de mise sur le marché",
+    "BU": "Bandelette urinaire",
+    "MICI": "Maladie inflammatoire chronique de l'intestin",
+    "IRC": "Insuffisance rénale chronique",
+    "RR": "Risque relatif",
+    "IC": "Insuffisance cardiaque / Intervalle de confiance",
+    "CPAM": "Caisse primaire d'assurance maladie",
+    "SST": "Service de Santé au Travail",
+    "APA": "Allocation personnalisée d'autonomie",
+    "PBR": "Ponction biopsie rénale",
+    "SHU": "Syndrome hémolytique et urémique",
+    "AT/MP": "Accident du travail / Maladie professionnelle",
+    "SBAU": "Symptômes du bas appareil urinaire",
+    "HIC": "Hyperhydratation intracellulaire",
+    "DEC": "Déshydratation extracellulaire",
+    "VEC": "Volume extracellulaire",
+    "ISRS": "Inhibiteur sélectif de la recapture de la sérotonine",
+    "IRSNA": "Inhibiteur de la recapture de la sérotonine et de la noradrénaline",
+    # Ajouts demandés
+    "CTAP": "Cervico-thoraco-abdomino-pelvien",
+    "PNA": "Pyélonéphrite aiguë",
+    "MdV": "Mode de vie",
+    "MDV": "Mode de vie",
+    # Imagerie & Examens complémentaires
+    "IRM": "Imagerie par résonance magnétique",
+    "aIRM": "Angio-IRM",
+    "TDM": "Tomodensitométrie (scanner)",
+    "TAP": "Thoraco-abdomino-pelvien",
+    "ECG": "Électrocardiogramme",
+    "ENMG": "Électroneuromyogramme",
+    "ETT": "Échographie transthoracique",
+    "ETO": "Échographie transœsophagienne",
+    "EEG": "Électroencéphalogramme",
+    "TEP": "Tomographie par émission de positons",
+    "EFR": "Épreuves fonctionnelles respiratoires",
+    "OCT": "Tomographie par cohérence optique",
+    "PL": "Ponction lombaire",
+    "LBA": "Lavage broncho-alvéolaire",
+    "MAPA": "Mesure ambulatoire de la pression artérielle",
+    "FO": "Fond d'œil",
+    "TR": "Toucher rectal",
+    "IDR": "Intradermoréaction (à la tuberculine)",
+    "EPP": "Électrophorèse des protéines plasmatiques",
+    # Cardiologie & Vasculaire
+    "HTA": "Hypertension artérielle",
+    "FdRCV": "Facteur(s) de risque cardiovasculaire",
+    "FDRCV": "Facteur(s) de risque cardiovasculaire",
+    "AVK": "Antivitamine K",
+    "AOD": "Anticoagulant oral direct",
+    "HBPM": "Héparine de bas poids moléculaire",
+    "HNF": "Héparine non fractionnée",
+    "IEC": "Inhibiteur de l'enzyme de conversion",
+    "ARA2": "Antagoniste des récepteurs de l'angiotensine 2",
+    "FA": "Fibrillation atriale",
+    "BAV": "Bloc atrio-ventriculaire / Baisse d'acuité visuelle",
+    "AOMI": "Artériopathie oblitérante des membres inférieurs",
+    "MTEV": "Maladie thromboembolique veineuse",
+    "TVP": "Thrombose veineuse profonde",
+    "EP": "Embolie pulmonaire",
+    "SCA": "Syndrome coronarien aigu",
+    "STEMI": "Syndrome coronarien aigu avec sus-décalage du ST",
+    "NSTEMI": "Syndrome coronarien aigu sans sus-décalage du ST",
+    "IDM": "Infarctus du myocarde",
+    "OAP": "Œdème aigu du poumon",
+    "FEVG": "Fraction d'éjection du ventricule gauche",
+    "VG": "Ventricule gauche",
+    "FC": "Fréquence cardiaque",
+    "PAM": "Pression artérielle moyenne",
+    "PAD": "Pression artérielle diastolique",
+    "PAs": "Pression artérielle systolique",
+    "ACR": "Arrêt cardiorespiratoire",
+    "IPS": "Index de pression systolique",
+    "SRAA": "Système rénine-angiotensine-aldostérone",
+    "EI": "Endocardite infectieuse / Effet indésirable",
+    "HTAP": "Hypertension artérielle pulmonaire",
+    "HTP": "Hypertension pulmonaire / Hypertension portale",
+    # Neurologie & Psychiatrie
+    "AVC": "Accident vasculaire cérébral",
+    "AIT": "Accident ischémique transitoire",
+    "LCS": "Liquide cérébrospinal",
+    "ROT": "Réflexes ostéotendineux",
+    "SEP": "Sclérose en plaques",
+    "SNC": "Système nerveux central",
+    "ACSOS": "Agressions cérébrales secondaires d'origine systémique",
+    "PTSD": "Trouble de stress post-traumatique",
+    "TCA": "Trouble des conduites alimentaires / Temps de céphaline activée",
+    "TCC": "Thérapie cognitivo-comportementale",
+    "EDC": "Épisode dépressif caractérisé",
+    "TDAH": "Trouble déficit de l'attention avec ou sans hyperactivité",
+    # Pneumologie & Réanimation
+    "BPCO": "Bronchopneumopathie chronique obstructive",
+    "SAHOS": "Syndrome d'apnées-hypopnées obstructives du sommeil",
+    "IAH": "Index d'apnées-hypopnées",
+    "SDRA": "Syndrome de détresse respiratoire aiguë",
+    "VNI": "Ventilation non invasive",
+    "VEMS": "Volume expiratoire maximal par seconde",
+    "TVO": "Trouble ventilatoire obstructif",
+    "BDLA": "Bronchodilatateur de longue durée d'action",
+    "SpO2": "Saturation pulsée en oxygène",
+    "PaO2": "Pression artérielle en oxygène",
+    "PAC": "Pneumopathie aiguë communautaire",
+    # Infectiologie & Immunologie
+    "ATB": "Antibiotique / Antibiothérapie",
+    "VIH": "Virus de l'immunodéficience humaine",
+    "SIDA": "Syndrome d'immunodéficience acquise",
+    "PCR": "Réaction en chaîne par polymérase",
+    "C3G": "Céphalosporine de 3e génération",
+    "HPV": "Papillomavirus humain",
+    "EBV": "Virus d'Epstein-Barr",
+    "HSV": "Virus herpès simplex",
+    "VZV": "Virus varicelle-zona",
+    "VRS": "Virus respiratoire syncytial",
+    "VHA": "Virus de l'hépatite A",
+    "IST": "Infection sexuellement transmissible",
+    "TIAC": "Toxi-infection alimentaire collective",
+    "BGN": "Bacille à Gram négatif",
+    "BCG": "Bacille de Calmette et Guérin",
+    "ROR": "Rougeole - Oreillons - Rubéole",
+    "ANCA": "Anticorps anticytoplasme des polynucléaires neutrophiles",
+    "SAPL": "Syndrome des antiphospholipides",
+    "FAN": "Facteurs antinucléaires",
+    "DRESS": "Drug Reaction with Eosinophilia and Systemic Symptoms",
+    # Néphrologie, Urologie & Gynéco-Obstétrique
+    "DFG": "Débit de filtration glomérulaire",
+    "MRC": "Maladie rénale chronique",
+    "IRA": "Insuffisance rénale aiguë",
+    "RAU": "Rétention aiguë d'urine",
+    "IU": "Infection urinaire",
+    "TVNIM": "Tumeur de vessie n'infiltrant pas le muscle",
+    "PKRAD": "Polykystose rénale autosomique dominante",
+    "PSA": "Antigène spécifique de la prostate",
+    "SIADH": "Syndrome de sécrétion inappropriée d'ADH",
+    "IVG": "Interruption volontaire de grossesse",
+    "DIU": "Dispositif intra-utérin",
+    "GEU": "Grossesse extra-utérine",
+    "RCIU": "Retard de croissance intra-utérin",
+    "hCG": "Hormone chorionique gonadotrope",
+    "OGE": "Organes génitaux externes",
+    # Endocrinologie, Biologie & Hématologie
+    "TSH": "Thyréostimuline (Thyroid Stimulating Hormone)",
+    "FSH": "Hormone folliculo-stimulante",
+    "LH": "Hormone lutéinisante",
+    "ADH": "Hormone antidiurétique (vasopressine)",
+    "PTH": "Parathormone",
+    "HbA1c": "Hémoglobine glyquée",
+    "LDL": "Low Density Lipoprotein (cholestérol LDL)",
+    "LDL-C": "Cholestérol LDL",
+    "IMC": "Indice de masse corporelle",
+    "CIVD": "Coagulation intravasculaire disséminée",
+    "MAT": "Microangiopathie thrombotique",
+    "TP": "Taux de prothrombine",
+    "INR": "International Normalized Ratio",
+    "RAI": "Recherche d'agglutinines irrégulières",
+    "CGR": "Culot globulaire rouge",
+    "LDH": "Lactate déshydrogénase",
+    "CPK": "Créatine phosphokinase",
+    "ALAT": "Alanine aminotransférase",
+    "BNP": "Peptide natriurétique de type B",
+    "CST": "Coefficient de saturation de la transferrine",
+    # Hépato-Gastro, Ophtalmologie, ORL & Santé Publique
+    "RGO": "Reflux gastro-œsophagien",
+    "IPP": "Inhibiteur de la pompe à protons",
+    "ORL": "Oto-rhino-laryngologie",
+    "DMLA": "Dégénérescence maculaire liée à l'âge",
+    "OACR": "Occlusion de l'artère centrale de la rétine",
+    "OVCR": "Occlusion de la veine centrale de la rétine",
+    "AEG": "Altération de l'état général",
+    "TTT": "Traitement",
+    "CAT": "Conduite à tenir",
+    "IVSE": "Intraveineux à la seringue électrique",
+    "RHD": "Règles hygiéno-diététiques",
+    "RCP": "Réunion de concertation pluridisciplinaire / Réanimation cardiopulmonaire",
+    "MTX": "Méthotrexate",
+    "MPR": "Médecine physique et de réadaptation",
+    "MDPH": "Maison départementale des personnes handicapées",
+    "OMS": "Organisation mondiale de la santé",
+    "ANSM": "Agence nationale de sécurité du médicament et des produits de santé",
+    "HAS": "Haute Autorité de santé",
+    "ARS": "Agence régionale de santé",
+    "ALD": "Affection de longue durée",
+    "SMR": "Service médical rendu",
+    "VPP": "Valeur prédictive positive",
+    "VPN": "Valeur prédictive négative",
+}
+
+
+def _build_symbol_tooltips_js() -> str:
+    """Construit le script JS d'infobulles natives pour les symboles et abréviations EDN."""
+    sym_keys = sorted(SYMBOL_TOOLTIPS_MAP.keys(), key=len, reverse=True)
+    abbr_keys = sorted(ABBR_TOOLTIPS_MAP.keys(), key=len, reverse=True)
+    all_keys = sym_keys + abbr_keys
+    pattern_src = "|".join(re.escape(k) for k in all_keys)
+    sym_json = json.dumps(SYMBOL_TOOLTIPS_MAP, ensure_ascii=False)
+    abbr_json = json.dumps(ABBR_TOOLTIPS_MAP, ensure_ascii=False)
+    pattern_json = json.dumps(pattern_src, ensure_ascii=False)
+
+    return (
+        "(function() {\n"
+        f"    var SYM_MAP = {sym_json};\n"
+        f"    var ABBR_MAP = {abbr_json};\n"
+        f"    var TOKEN_RE = new RegExp({pattern_json}, 'g');\n"
+        "    var WORD_CH = /[A-Za-zÀ-ÖØ-öø-ÿ0-9_]/;\n"
+        "    var SYM_JOIN_CH = /[A-Za-zÀ-ÖØ-öø-ÿ0-9_-]/;\n"
+        "    var SKIP_TAGS = {SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, CODE:1, PRE:1, A:1, BUTTON:1, SVG:1, KBD:1, MATH:1, 'ANKI-MATHJAX':1, 'MJX-CONTAINER':1};\n"
+        "    var MATH_RE = /\\\\\\([\\s\\S]*?\\\\\\)|\\\\\\[[\\s\\S]*?\\\\\\]|\\[latex\\][\\s\\S]*?\\[\\/latex\\]|\\[\\$\\][\\s\\S]*?\\[\\/\\$\\]|\\[\\$\\$\\][\\s\\S]*?\\[\\/\\$\\$\\]/gi;\n"
+        "    var UNMATCHED_MATH_RE = /\\\\\\(|\\\\\\)|\\\\\\[|\\\\\\]/;\n"
+        "    function getMathRanges(txt) {\n"
+        "        if (txt.indexOf('\\\\') === -1 && txt.indexOf('[') === -1) return [];\n"
+        "        var ranges = [];\n"
+        "        MATH_RE.lastIndex = 0;\n"
+        "        var mm;\n"
+        "        while ((mm = MATH_RE.exec(txt)) !== null) {\n"
+        "            ranges.push([mm.index, mm.index + mm[0].length]);\n"
+        "        }\n"
+        "        var pos = 0;\n"
+        "        for (var r = 0; r < ranges.length; r++) {\n"
+        "            if (UNMATCHED_MATH_RE.test(txt.slice(pos, ranges[r][0]))) return [[0, txt.length]];\n"
+        "            pos = ranges[r][1];\n"
+        "        }\n"
+        "        if (UNMATCHED_MATH_RE.test(txt.slice(pos))) return [[0, txt.length]];\n"
+        "        return ranges;\n"
+        "    }\n"
+        "    function inRanges(start, end, ranges) {\n"
+        "        for (var r = 0; r < ranges.length; r++) {\n"
+        "            if (start < ranges[r][1] && end > ranges[r][0]) return true;\n"
+        "        }\n"
+        "        return false;\n"
+        "    }\n"
+        "    function shouldSkip(node) {\n"
+        "        var el = node.parentElement;\n"
+        "        if (!el) return true;\n"
+        "        if (el.closest && el.closest('.edn-sym-tip, .tags, .edn-tags, .edn-header, .bar, .barHider, .edn-specialty-icons, .edn-tombe-stars, .MathJax, .MathJax_Display, .MathJax_Preview, anki-mathjax, mjx-container, math, kbd, a, button, code, pre, script, style, svg')) return true;\n"
+        "        while (el) {\n"
+        "            if (SKIP_TAGS[el.tagName]) return true;\n"
+        "            el = el.parentElement;\n"
+        "        }\n"
+        "        return false;\n"
+        "    }\n"
+        "    window._ednApplySymbolTooltips = function() {\n"
+        "        try {\n"
+        "            if (window.edn_prefs && window.edn_prefs.showSymbolTooltips === false) return;\n"
+        "            if (typeof document === 'undefined' || !document.body) return;\n"
+        "            var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);\n"
+        "            var nodes = [];\n"
+        "            var cur;\n"
+        "            while ((cur = walker.nextNode())) {\n"
+        "                if (!cur.nodeValue || shouldSkip(cur)) continue;\n"
+        "                TOKEN_RE.lastIndex = 0;\n"
+        "                if (TOKEN_RE.test(cur.nodeValue)) nodes.push(cur);\n"
+        "            }\n"
+        "            for (var i = 0; i < nodes.length; i++) {\n"
+        "                var tn = nodes[i];\n"
+        "                var txt = tn.nodeValue;\n"
+        "                if (!txt || !tn.parentNode) continue;\n"
+        "                var mathRanges = getMathRanges(txt);\n"
+        "                if (mathRanges.length === 1 && mathRanges[0][0] === 0 && mathRanges[0][1] === txt.length) continue;\n"
+        "                TOKEN_RE.lastIndex = 0;\n"
+        "                var frag = document.createDocumentFragment();\n"
+        "                var last = 0;\n"
+        "                var changed = false;\n"
+        "                var m;\n"
+        "                while ((m = TOKEN_RE.exec(txt)) !== null) {\n"
+        "                    var tok = m[0];\n"
+        "                    var idx = m.index;\n"
+        "                    var tip = null;\n"
+        "                    var endIdx = idx + tok.length;\n"
+        "                    if (mathRanges.length && inRanges(idx, endIdx, mathRanges)) continue;\n"
+        "                    if (SYM_MAP[tok]) {\n"
+        "                        var symPrevOk = (idx === 0) || !SYM_JOIN_CH.test(txt.charAt(idx - 1));\n"
+        "                        var symNextOk = (endIdx >= txt.length) || !SYM_JOIN_CH.test(txt.charAt(endIdx));\n"
+        "                        if (symPrevOk && symNextOk) tip = SYM_MAP[tok];\n"
+        "                    } else {\n"
+        "                        var prevOk = (idx === 0) || !WORD_CH.test(txt.charAt(idx - 1));\n"
+        "                        var nextOk = (endIdx >= txt.length) || !WORD_CH.test(txt.charAt(endIdx));\n"
+        "                        if (prevOk && nextOk) tip = ABBR_MAP[tok];\n"
+        "                    }\n"
+        "                    if (!tip) continue;\n"
+        "                    if (idx > last) frag.appendChild(document.createTextNode(txt.slice(last, idx)));\n"
+        "                    var span = document.createElement('span');\n"
+        "                    span.className = 'edn-sym-tip';\n"
+        "                    span.setAttribute('title', tip);\n"
+        "                    span.textContent = tok;\n"
+        "                    frag.appendChild(span);\n"
+        "                    last = idx + tok.length;\n"
+        "                    changed = true;\n"
+        "                }\n"
+        "                if (changed) {\n"
+        "                    if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));\n"
+        "                    tn.parentNode.replaceChild(frag, tn);\n"
+        "                }\n"
+        "            }\n"
+        "        } catch (e) {}\n"
+        "    };\n"
+        "    function scheduleTips() {\n"
+        "        window._ednApplySymbolTooltips();\n"
+        "        if (typeof setTimeout === 'function') setTimeout(window._ednApplySymbolTooltips, 40);\n"
+        "    }\n"
+        "    if (typeof document !== 'undefined') {\n"
+        "        if (document.readyState === 'loading') {\n"
+        "            document.addEventListener('DOMContentLoaded', scheduleTips);\n"
+        "        } else {\n"
+        "            scheduleTips();\n"
+        "        }\n"
+        "    }\n"
+        "})();"
+    )
+
+
+_SYMBOL_TOOLTIPS_JS_CACHE = None
+
+
+def get_symbol_tooltips_js() -> str:
+    """Retourne le script JS mis en cache pour les infobulles symboles/abréviations."""
+    global _SYMBOL_TOOLTIPS_JS_CACHE
+    if _SYMBOL_TOOLTIPS_JS_CACHE is None:
+        _SYMBOL_TOOLTIPS_JS_CACHE = _build_symbol_tooltips_js()
+    return _SYMBOL_TOOLTIPS_JS_CACHE
 
 ANKI_FLAGS = [
     ("flag1", "Rouge (Drapeau 1)"),
@@ -109,16 +508,13 @@ def load_prefs() -> dict:
 
 
 def _generate_dynamic_css(prefs: dict) -> str:
-    """Génère le CSS dynamique pour les couleurs de rang et variables CSS."""
-    color_a = prefs.get("rank_color_a", DEFAULT_PREFS["rank_color_a"])
-    color_b = prefs.get("rank_color_b", DEFAULT_PREFS["rank_color_b"])
-    color_c = prefs.get("rank_color_c", DEFAULT_PREFS["rank_color_c"])
-    show_rank = prefs.get("showRankBadge", False)
-    
-    if not show_rank:
-        return ""
-        
-    return f"""
+    """Génère le CSS dynamique pour les couleurs de rang, variables CSS et infobulles symboles."""
+    css_parts = []
+    if prefs.get("showRankBadge", False):
+        color_a = prefs.get("rank_color_a", DEFAULT_PREFS["rank_color_a"])
+        color_b = prefs.get("rank_color_b", DEFAULT_PREFS["rank_color_b"])
+        color_c = prefs.get("rank_color_c", DEFAULT_PREFS["rank_color_c"])
+        css_parts.append(f"""
         :root {{
             --edn-rang-a: {color_a};
             --edn-rang-b: {color_b};
@@ -127,22 +523,32 @@ def _generate_dynamic_css(prefs: dict) -> str:
         .bar.edn-rang-A, .barHider.edn-rang-A, .edn-rang-bar.edn-rang-A {{
             background-color: {color_a} !important;
         }}
-        .edn-specialty-icons.edn-rang-A {{
+        .edn-specialty-icons.edn-rang-A, .edn-tombe-stars.edn-rang-A {{
             border-color: {color_a} !important;
         }}
         .bar.edn-rang-B, .barHider.edn-rang-B, .edn-rang-bar.edn-rang-B {{
             background-color: {color_b} !important;
         }}
-        .edn-specialty-icons.edn-rang-B {{
+        .edn-specialty-icons.edn-rang-B, .edn-tombe-stars.edn-rang-B {{
             border-color: {color_b} !important;
         }}
         .bar.edn-rang-C, .barHider.edn-rang-C, .edn-rang-bar.edn-rang-C {{
             background-color: {color_c} !important;
         }}
-        .edn-specialty-icons.edn-rang-C {{
+        .edn-specialty-icons.edn-rang-C, .edn-tombe-stars.edn-rang-C {{
             border-color: {color_c} !important;
         }}
-    """
+        """)
+
+    if prefs.get("showSymbolTooltips", True):
+        css_parts.append("""
+        .edn-sym-tip {
+            border-bottom: 1px dotted rgba(100, 116, 139, 0.55);
+            cursor: help;
+        }
+        """)
+
+    return "\n".join(css_parts)
 
 
 def _write_prefs_to_media_folder(prefs: dict):
@@ -154,27 +560,38 @@ def _write_prefs_to_media_folder(prefs: dict):
             color_b = prefs.get("rank_color_b", DEFAULT_PREFS["rank_color_b"])
             color_c = prefs.get("rank_color_c", DEFAULT_PREFS["rank_color_c"])
             show_rank = "true" if prefs.get("showRankBadge", False) else "false"
+            show_tips = "true" if prefs.get("showSymbolTooltips", True) else "false"
 
             js_content = (
                 f"var edn_prefs = {json.dumps(prefs, ensure_ascii=False)};\n"
                 f"(function() {{\n"
-                f"    if (typeof document !== 'undefined' && {show_rank}) {{\n"
+                f"    if (typeof document === 'undefined') return;\n"
+                f"    var cssText = '';\n"
+                f"    if ({show_rank}) {{\n"
+                f"        cssText += `:root {{ --edn-rang-a: {color_a}; --edn-rang-b: {color_b}; --edn-rang-c: {color_c}; }}` +\n"
+                f"            `.bar.edn-rang-A, .barHider.edn-rang-A, .edn-rang-bar.edn-rang-A {{ background-color: {color_a} !important; }}` +\n"
+                f"            `.edn-specialty-icons.edn-rang-A, .edn-tombe-stars.edn-rang-A {{ border-color: {color_a} !important; }}` +\n"
+                f"            `.bar.edn-rang-B, .barHider.edn-rang-B, .edn-rang-bar.edn-rang-B {{ background-color: {color_b} !important; }}` +\n"
+                f"            `.edn-specialty-icons.edn-rang-B, .edn-tombe-stars.edn-rang-B {{ border-color: {color_b} !important; }}` +\n"
+                f"            `.bar.edn-rang-C, .barHider.edn-rang-C, .edn-rang-bar.edn-rang-C {{ background-color: {color_c} !important; }}` +\n"
+                f"            `.edn-specialty-icons.edn-rang-C, .edn-tombe-stars.edn-rang-C {{ border-color: {color_c} !important; }}`;\n"
+                f"    }}\n"
+                f"    if ({show_tips}) {{\n"
+                f"        cssText += '.edn-sym-tip {{ border-bottom: 1px dotted rgba(100, 116, 139, 0.55); cursor: help; }}';\n"
+                f"    }}\n"
+                f"    if (cssText) {{\n"
                 f"        var s = document.getElementById('edn-dynamic-card-styles');\n"
                 f"        if (!s) {{\n"
                 f"            s = document.createElement('style');\n"
                 f"            s.id = 'edn-dynamic-card-styles';\n"
                 f"            document.head.appendChild(s);\n"
                 f"        }}\n"
-                f"        s.textContent = `:root {{ --edn-rang-a: {color_a}; --edn-rang-b: {color_b}; --edn-rang-c: {color_c}; }}` +\n"
-                f"            `.bar.edn-rang-A, .barHider.edn-rang-A, .edn-rang-bar.edn-rang-A {{ background-color: {color_a} !important; }}` +\n"
-                f"            `.edn-specialty-icons.edn-rang-A {{ border-color: {color_a} !important; }}` +\n"
-                f"            `.bar.edn-rang-B, .barHider.edn-rang-B, .edn-rang-bar.edn-rang-B {{ background-color: {color_b} !important; }}` +\n"
-                f"            `.edn-specialty-icons.edn-rang-B {{ border-color: {color_b} !important; }}` +\n"
-                f"            `.bar.edn-rang-C, .barHider.edn-rang-C, .edn-rang-bar.edn-rang-C {{ background-color: {color_c} !important; }}` +\n"
-                f"            `.edn-specialty-icons.edn-rang-C {{ border-color: {color_c} !important; }}`;\n"
+                f"        s.textContent = cssText;\n"
                 f"    }}\n"
                 f"}})();\n"
             )
+            if prefs.get("showSymbolTooltips", True):
+                js_content += "\n" + get_symbol_tooltips_js() + "\n"
             with open(js_path, "w", encoding="utf-8") as f:
                 f.write(js_content)
             print(f"[EDN Card Styles] Prefs ecrites dans _edn_prefs.js")
@@ -183,12 +600,15 @@ def _write_prefs_to_media_folder(prefs: dict):
 
 
 def save_prefs(prefs: dict):
-    global _CACHED_PREFS
+    global _CACHED_PREFS, _CACHED_PREFS_PATH, _CACHED_PREFS_MTIME, _LAST_PUSHED_PREFS_JSON
     _CACHED_PREFS = dict(prefs)
+    _LAST_PUSHED_PREFS_JSON = None
     try:
         p = _prefs_file()
         with open(p, "w", encoding="utf-8") as f:
             json.dump(prefs, f, ensure_ascii=False, indent=2)
+        _CACHED_PREFS_PATH = p
+        _CACHED_PREFS_MTIME = os.path.getmtime(p)
         # Également écrire dans le dossier média d'Anki pour les mobiles
         _write_prefs_to_media_folder(prefs)
     except Exception as e:
@@ -199,8 +619,12 @@ def save_prefs(prefs: dict):
 #  Injection localStorage dans le reviewer
 # ─────────────────────────────────────────────
 
+_LAST_PUSHED_PREFS_JSON = None
+
+
 def _push_prefs_to_webview(card=None):
     """Écrit les préférences dans localStorage via eval JS et injecte isNewCard / isDifficultCard."""
+    global _LAST_PUSHED_PREFS_JSON
     try:
         prefs = load_prefs()
         is_new_js = "false"
@@ -224,11 +648,22 @@ def _push_prefs_to_webview(card=None):
             is_diff = (prefs.get("flagAgainEnabled", False) and lapses >= again_threshold)
             is_diff_js = "true" if is_diff else "false"
 
+        prefs_json = json.dumps(prefs)
+        storage_js = ""
+        if prefs_json != _LAST_PUSHED_PREFS_JSON:
+            _LAST_PUSHED_PREFS_JSON = prefs_json
+            storage_js = (
+                f"window.edn_prefs = {prefs_json}; "
+                f"localStorage.setItem('edn_card_prefs', JSON.stringify({prefs_json}));"
+            )
+
+        tip_call = " if (window._ednApplySymbolTooltips) window._ednApplySymbolTooltips();" if prefs.get("showSymbolTooltips", True) else ""
         js = (
             f"window._ednIsNewCard = {is_new_js}; "
             f"window._ednIsDifficultCard = {is_diff_js}; "
             f"window._ednCardLapses = {lapses_val}; "
-            f"localStorage.setItem('edn_card_prefs', JSON.stringify({json.dumps(prefs)}));"
+            f"{storage_js}"
+            f"{tip_call}"
         )
         if mw and mw.reviewer and mw.reviewer.web:
             mw.reviewer.web.eval(js)
@@ -281,9 +716,13 @@ def _on_card_will_show(text: str, card, kind: str) -> str:
         )
         if sentinel_tags:
             injections.append("".join(sentinel_tags))
-            
-        if injections:
-            return "".join(injections) + text
+
+        suffix = ""
+        if prefs.get("showSymbolTooltips", True):
+            suffix = f"<script>{get_symbol_tooltips_js()}</script>"
+
+        if injections or suffix:
+            return "".join(injections) + text + suffix
     except Exception as e:
         print(f"[EDN Card Styles] Erreur card_will_show: {e}")
     return text
@@ -318,8 +757,22 @@ class CardStylesDialog(QDialog):
                 pass
 
         muted_color = "#9ca3af" if is_night else "#64748b"
+        tooltip_bg = "#0f172a" if is_night else "#feffc4"
+        tooltip_text = "#f8fafc" if is_night else "#000000"
+        tooltip_border = "#334155" if is_night else "#cbd5e1"
+        self.setObjectName("ednCardStylesDialog")
         self.setWindowTitle("Réglages Cartes EDN")
         self.setMinimumWidth(420)
+        self.setStyleSheet(f"""
+            QToolTip, CustomLabel, QLabel[customTooltip="true"] {{
+                background-color: {tooltip_bg};
+                color: {tooltip_text};
+                border: 1px solid {tooltip_border};
+                border-radius: 6px;
+                padding: 8px 12px;
+                font-size: 12px;
+            }}
+        """)
         self.prefs = load_prefs()
         self._build_ui(is_night, muted_color)
 
@@ -387,6 +840,49 @@ class CardStylesDialog(QDialog):
         )
         icons_desc.setStyleSheet(f"color: {muted_color}; margin-left: 20px;")
         layout.addWidget(icons_desc)
+
+        layout.addSpacing(8)
+
+        # Toggle 2b : Étoiles "tombé" (Desktop & Mobile)
+        self.cb_tombe_stars = QCheckBox("Afficher les étoiles « tombé » sur cet ordinateur")
+        self.cb_tombe_stars.setChecked(self.prefs.get("showTombeStars", True))
+        self.cb_tombe_stars.setToolTip(
+            "Affiche en haut à gauche des cartes (recto et verso) autant d'étoiles que d'occurrences\n"
+            "d'annales où la carte est tombée (tag tombé::X-fois ; nombre maximal configurable, 3 par défaut ; sources dans Références)."
+        )
+        layout.addWidget(self.cb_tombe_stars)
+
+        self.cb_tombe_stars_mobile = QCheckBox("Afficher les étoiles « tombé » sur mobile")
+        self.cb_tombe_stars_mobile.setChecked(self.prefs.get("showTombeStarsMobile", True))
+        self.cb_tombe_stars_mobile.setToolTip(
+            "Affiche les étoiles « tombé » en haut à gauche des cartes lorsque vous révisez sur mobile."
+        )
+        layout.addWidget(self.cb_tombe_stars_mobile)
+
+        max_stars_row = QHBoxLayout()
+        max_stars_row.setContentsMargins(20, 0, 0, 0)
+        max_stars_label = QLabel("Nombre maximal d'étoiles affichées :")
+        self.spin_max_tombe_stars = QSpinBox()
+        self.spin_max_tombe_stars.setRange(1, 20)
+        self.spin_max_tombe_stars.setValue(int(self.prefs.get("maxTombeStars", 3)))
+        self.spin_max_tombe_stars.setSuffix(" ★")
+        self.spin_max_tombe_stars.setMaximumWidth(80)
+        self.spin_max_tombe_stars.setToolTip(
+            "Nombre maximal d'étoiles « tombé » affichées en haut à gauche des cartes (3 par défaut)."
+        )
+        max_stars_row.addWidget(max_stars_label)
+        max_stars_row.addWidget(self.spin_max_tombe_stars)
+        max_stars_row.addStretch()
+        layout.addLayout(max_stars_row)
+
+        def _update_tombe_stars_state():
+            self.spin_max_tombe_stars.setEnabled(
+                self.cb_tombe_stars.isChecked() or self.cb_tombe_stars_mobile.isChecked()
+            )
+
+        self.cb_tombe_stars.stateChanged.connect(lambda _s: _update_tombe_stars_state())
+        self.cb_tombe_stars_mobile.stateChanged.connect(lambda _s: _update_tombe_stars_state())
+        _update_tombe_stars_state()
 
         layout.addSpacing(8)
 
@@ -535,6 +1031,14 @@ class CardStylesDialog(QDialog):
         )
         layout.addWidget(self.cb_clean_clipboard)
 
+        self.cb_symbol_tooltips = QCheckBox("Infobulles explicatives au survol des symboles et abréviations")
+        self.cb_symbol_tooltips.setChecked(self.prefs.get("showSymbolTooltips", True))
+        self.cb_symbol_tooltips.setToolTip(
+            "Entoure automatiquement les symboles (☐, ◊, ∀, ¬...) et abréviations médicales (PDCB, TMO, aTDM...)\n"
+            "d'une infobulle explicative au survol de la souris pendant la révision."
+        )
+        layout.addWidget(self.cb_symbol_tooltips)
+
         layout.addSpacing(16)
 
         # Info note sentinelle
@@ -585,6 +1089,9 @@ class CardStylesDialog(QDialog):
         self.prefs["showRankBadge"]     = self.cb_rank.isChecked()
         self.prefs["showSpecialtyIcon"] = self.cb_icons.isChecked()
         self.prefs["showSpecialtyIconMobile"] = self.cb_icons_mobile.isChecked()
+        self.prefs["showTombeStars"] = self.cb_tombe_stars.isChecked()
+        self.prefs["showTombeStarsMobile"] = self.cb_tombe_stars_mobile.isChecked()
+        self.prefs["maxTombeStars"] = self.spin_max_tombe_stars.value()
         self.prefs["showFlagBorders"]   = self.cb_flags.isChecked()
         self.prefs["virtualBlueFlagForNewCards"] = self.cb_virtual_flag.isChecked()
         self.prefs["virtual_flag_color_new"] = self.combo_flag_new.currentData()
@@ -596,6 +1103,7 @@ class CardStylesDialog(QDialog):
         self.prefs["autoCapitalizeFields"] = self.cb_auto_cap_fields.isChecked()
         self.prefs["autoCapitalizeLinkedCards"] = self.cb_auto_cap_linked.isChecked()
         self.prefs["cleanClipboardFormatting"] = self.cb_clean_clipboard.isChecked()
+        self.prefs["showSymbolTooltips"] = self.cb_symbol_tooltips.isChecked()
         save_prefs(self.prefs)
         _push_prefs_to_webview()
         tooltip("Préférences cartes sauvegardées !")
@@ -663,6 +1171,10 @@ def setup_card_styles_menu():
     pass
 
 def _on_profile_opened():
+    global _CACHED_PREFS, _CACHED_PREFS_PATH, _CACHED_PREFS_MTIME
+    _CACHED_PREFS = None
+    _CACHED_PREFS_PATH = None
+    _CACHED_PREFS_MTIME = None
     # 1) Initialiser depuis _edn_prefs.js uniquement si le JSON local est absent (premier démarrage sur cet appareil)
     _sync_prefs_from_media_file()
     # 2) Toujours (ré)écrire le _edn_prefs.js depuis le JSON local — le JSON local est la source de vérité
